@@ -1,0 +1,40 @@
+# ====================================================================
+# Render Blueprint (render.yaml) - auto deploy on git push
+# 替代妙搭手动 release, 每次 push 触发 Render 自动 build + deploy
+# Krystal 首次需: Render web UI → New Blueprint → 连 phd-webhook 仓 → 配 env
+# ====================================================================
+services:
+  - type: web
+    name: phd-webhook
+    runtime: docker
+    plan: free
+    region: singapore  # 离国内近, 飞书 backend 推 webhook 延迟低
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /webhook/feishu-event?challenge=health
+    autoDeploy: true
+    envVars:
+      # ===== 飞书应用凭证 (Krystal 在 https://open.feishu.cn/app/cli_aaedd4afa3b8dbd3) =====
+      - key: FEISHU_APP_ID
+        sync: false  # 不进 git, 手动在 Render web UI 配
+      - key: FEISHU_APP_SECRET
+        sync: false
+      # ===== 群消息动态台账 (V6 跟 v3.8-merged cron 5min 共用同一张表) =====
+      - key: FEISHU_BITABLE_APP_TOKEN
+        sync: false
+      - key: FEISHU_BITABLE_TABLE_ID
+        sync: false
+      # ===== 客户信息总表 (DM 专员查表) =====
+      - key: FEISHU_CUSTOMER_BASE_TOKEN
+        sync: false
+      - key: FEISHU_CUSTOMER_TABLE_ID
+        sync: false
+      # ===== 智谱 LLM (Krystal 8/11 已配 GLM-4-Flash) =====
+      - key: ZHIPU_API_KEY
+        sync: false
+      # ===== Render 平台 =====
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8080"
