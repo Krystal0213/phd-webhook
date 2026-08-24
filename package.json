@@ -9,8 +9,8 @@
     "type-check": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20240821.0",
+    "@cloudflare/workers-types": "^5.20260823.1",
     "typescript": "^5.4.0",
-    "wrangler": "^3.78.0"
+    "wrangler": "^4.125.0"
   }
 }
